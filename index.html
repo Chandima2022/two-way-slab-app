@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6feb"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Slab Design">
+<title>Two-Way Slab Analysis &amp; Design (BS 8110)</title>
+<style>
+:root{--bg:#f2f3f5;--card:#fff;--tx:#1d1d1b;--mut:#6b6b66;--bd:#d9d9d3;--ac:#1f6feb;--fc:#d9480f;--ok:#2b8a3e;--nav:62px}
+@media (prefers-color-scheme:dark){:root{--bg:#121213;--card:#212120;--tx:#ececE8;--mut:#9a9a94;--bd:#3a3a37;--ac:#5b9bff;--fc:#ff8a4c;--ok:#69db7c}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 14px)}
+.top{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--bd);padding:calc(8px + env(safe-area-inset-top)) 14px 8px}.top b{font-size:17px}.top span.s{display:block;font-size:11.5px;color:var(--mut)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:6px;padding-bottom:2px}.chip{flex:none;font-size:12px;padding:2px 10px;border-radius:99px;border:1px solid var(--bd);background:var(--bg);white-space:nowrap}.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.no{color:var(--fc);border-color:var(--fc)}
+main{max-width:760px;margin:0 auto;padding:12px}
+.page{display:none}.page.on{display:block;animation:sl .22s ease}@keyframes sl{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;border:0;border-radius:0;background:transparent;min-height:var(--nav);padding:6px 2px;font-size:11.5px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}.nav button i{font-style:normal;font-size:20px}.nav button.on{color:var(--ac);font-weight:600;box-shadow:inset 0 2px 0 var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px;overflow-x:auto}
+h2{font-size:12.5px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+table{border-collapse:collapse;width:100%}th,td{padding:5px 6px;text-align:right;font-size:13px;white-space:nowrap}th{color:var(--mut);font-weight:500}td:first-child,th:first-child{text-align:left}
+input,select,button{font:inherit;font-size:16px;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;min-height:42px}input[type=number],input[type=text],input[type=date],select{width:100%}input[type=checkbox]{width:22px;height:22px;min-height:0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:8px}.row label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}.row label.ck{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--tx)}
+.nx,.bt{width:100%;margin:4px 0 10px;padding:12px;background:var(--ac);color:#fff;border:0;border-radius:12px;font-weight:600;cursor:pointer}.bt.o{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+.note{font-size:12px;color:var(--mut)}.num td{font-variant-numeric:tabular-nums}svg{width:100%;height:auto;display:block}svg text{fill:var(--tx);font-size:11px}
+.warn{color:#e03131;font-weight:600}.big{font-size:16px;font-weight:600}.g2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.po{display:none}
+@media print{:root{--bg:#fff;--card:#fff;--tx:#000;--mut:#444;--bd:#bbb;--ac:#1f6feb;--fc:#d9480f}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.top,.nav,.nx,.bt,.np,#pg0{display:none!important}.page{display:block!important;animation:none}.po{display:block}body{padding:0;background:#fff;font-size:12px}main{max-width:none;padding:0}.card{break-inside:avoid;overflow:visible}@page{size:A4;margin:12mm}}
+</style></head><body>
+<div class="top"><b>Two-Way Slab</b><span class="s">BS 8110 · moments, shears, reinforcement, deflection</span><div class="chips" id="st"></div></div>
+<main>
+<section class="page on" id="pg0">
+ <div class="card"><h2>Project</h2><div class="row"><label>Project <input type="text" id="pn" placeholder="Project name"></label><label>Slab no. <input type="text" id="sn"></label><label>Date <input type="date" id="dt"></label></div></div>
+ <div class="card"><h2>Slab &amp; spans</h2><div class="row" id="f1"></div><p class="note" style="margin:0">lx = short span, ly = long span (m).</p></div>
+ <div class="card"><h2>Loads &amp; factors</h2><div class="row" id="f2"></div><p class="note" style="margin:0">gk = self weight + finishes + filling. n = γG·gk + γQ·qk.</p></div>
+ <div class="card"><h2>Edge conditions</h2><div class="row" id="f3"></div><div id="pan"></div></div>
+ <button class="nx" data-go="1">Next: Results →</button><button class="bt o" id="rs">Reset to defaults</button>
+</section>
+<section class="page" id="pg1">
+ <div id="ph" class="po"></div>
+ <div class="card"><div class="big" id="cs"></div><div class="note" id="ci"></div><div id="er"></div></div>
+ <div class="card"><h2>Bending moments (kN·m per m)</h2><table class="num" id="bm"></table><p class="note" style="margin:6px 0 0">Hogging at continuous edges, sagging at mid span. M = β·n·lx².</p></div>
+ <div class="card"><h2>Shear forces (kN per m)</h2><table class="num" id="sf"></table><p class="note" style="margin:6px 0 0">V = β·n·lx.</p></div>
+ <div class="card"><h2>Moment diagrams</h2><div class="g2" id="mg"></div></div>
+ <button class="nx" data-go="2">Next: Design →</button>
+</section>
+<section class="page" id="pg2">
+ <div class="card np"><h2>Reinforcement settings</h2><div class="row" id="rf"></div><p class="note" style="margin:0 0 6px">Spacing is automatic (rounded down to 25 mm). Type a spacing to override a section.</p><table id="ro"></table></div>
+ <div class="card"><h2>Reinforcement &amp; deflection (BS 8110)</h2><div id="rd"></div></div>
+ <button class="nx" data-go="3">Next: Report →</button>
+</section>
+<section class="page" id="pg3">
+ <div class="card"><h2>Summary</h2><table class="num" id="sm"></table></div>
+ <button class="bt" id="pdf">⬇ Save as PDF report</button>
+ <p class="note">Save as PDF opens the print dialog: choose “Save as PDF”. The report contains the results and design pages. Inputs are saved on this device automatically.</p>
+</section>
+</main>
+<nav class="nav"><button data-go="0" class="on"><i>📝</i>Setup</button><button data-go="1"><i>📊</i>Results</button><button data-go="2"><i>🔩</i>Design</button><button data-go="3"><i>📄</i>Report</button></nav>
+<script>
+const $=i=>document.getElementById(i),f2=v=>(Math.abs(v)<5e-7?0:v).toFixed(2),f3=v=>(+v).toFixed(3);
+const S={mx:300,cov:20,bs:10,bl:10,fcu:25,fy:460,pm:0.13,l2:true,bd:'auto',ov:{},pn:'',sn:'S1',dt:new Date().toISOString().slice(0,10),h:150,fill:0,fin:1,uw:24,lx:3.5,ly:4.5,qk:5,gf:1.4,qf:1.6,e:{t:'c',b:'c',l:'d',r:'c'}};
+try{const sv=JSON.parse(localStorage.getItem('twoWaySlab')||'null');if(sv){Object.assign(S,sv);S.e=Object.assign({t:'c',b:'c',l:'d',r:'c'},sv.e);S.ov=sv.ov||{}}}catch(x){}
+const P=(a)=>r=>a[0]*r**3+a[1]*r**2+a[2]*r+a[3];
+const NEG=[P([.0123,-.0795,.1841,-.0859]),P([.0108,-.0679,.1561,-.06]),P([.0243,-.1438,.311,-.1521]),P([.0249,-.1449,.3064,-.1391]),P([.0067,-.047,.1184,-.0321]),null,P([.0255,-.1421,.2885,-.1147]),null,null];
+const MID=[P([.0144,-.0797,.1622,-.073]),P([.0117,-.0666,.1392,-.0552]),P([.0101,-.0714,.1804,-.0892]),P([.0104,-.0691,.1681,-.0734]),P([.0114,-.0643,.1318,-.0448]),P([.03,-.1802,.3968,-.2124]),P([.016,-.0906,.1906,-.0731]),P([.0303,-.1779,.3844,-.1945]),P([.0293,-.1689,.3578,-.1631])];
+const LNEG=[.032,.037,.037,.045,0,.045,0,.058,0],LMID=[.024,.028,.028,.034,.034,.034,.044,.044,.056];
+const SC=[P([.0504,-.361,.9003,-.2597]),P([.1028,-.5804,1.1817,-.3434]),P([.2136,-1.1061,2.0543,-.8028]),P([.161,-.8787,1.7093,-.5918]),P([.1253,-.6536,1.2225,-.2927]),null,P([.1007,-.5654,1.1716,-.2574]),null,null];
+const SD=[null,null,P([.1004,-.5574,1.108,-.4101]),P([.1253,-.6536,1.2225,-.4327]),null,P([.1166,-.6661,1.391,-.5815]),P([.1094,-.5528,1.0023,-.2586]),P([.1663,-.8784,1.6597,-.6562]),P([.0504,-.361,.9003,-.2597])];
+const LSC=[.33,.36,.36,.4,0,.4,0,.45,0],LSD=[0,.24,0,.26,.26,0,.29,.3,.33];
+const CASES=["Interior panel (all four edges continuous)","One short edge discontinuous","One long edge discontinuous","Two adjacent edges discontinuous","Two short edges discontinuous","Two long edges discontinuous","Three edges discontinuous (one long edge continuous)","Three edges discontinuous (one short edge continuous)","Four edges discontinuous"];
+function caseOf(t,r,b,l){const c=t+r+b+l;if(c==4)return 1;if(c==0)return 9;if(c==3)return(!r||!l)?2:3;
+ if(c==2){if(t&&b)return 5;if(l&&r)return 6;return 4}return(t||b)?7:8}
+const R3=x=>Math.round(x*1000)/1000,R2=x=>Math.round(x*100)/100;
+function calc(){const lx=S.lx,ly=S.ly,r=ly/lx,gk=S.h/1000*S.uw+S.fin+S.fill*S.uw/1000,n=S.gf*gk+S.qf*S.qk;
+ const e=S.e,t=e.t=='c',b=e.b=='c',l=e.l=='c',rt=e.r=='c',two=r<=2,o={r,gk,n,two};
+ if(two){const k=caseOf(t,rt,b,l),i=k-1,ng=NEG[i]?NEG[i](r):0,m2=n*lx*lx,m1=n*lx;o.k=k;
+  const bt=R3(ng*t),bb=R3(ng*b),bm=R3(MID[i](r)),sl=R3(LNEG[i]*l),sr=R3(LNEG[i]*rt),sm=R3(LMID[i]);
+  const vc=SC[i]?SC[i](r):0,vd=SD[i]?SD[i](r):0,vt=R2(t?vc:vd),vb=R2(b?vc:vd),vl=R2(l?LSC[i]:LSD[i]),vr=R2(rt?LSC[i]:LSD[i]);
+  o.M={s:[[bt,bt*m2],[bm,bm*m2],[bb,bb*m2]],l:[[sl,sl*m2],[sm,sm*m2],[sr,sr*m2]]};o.V={s:[[vt,vt*m1],[0,null],[vb,vb*m1]],l:[[vl,vl*m1],[0,null],[vr,vr*m1]]}}
+ else{const m2=n*lx*lx,a=1/12,mm=(t&&b)?1/24:1/8;o.M={s:[[t?a:0,t?a*m2:0],[mm,mm*m2],[b?a:0,b?a*m2:0]],l:null};o.V={s:[[.5,n*lx/2],[0,null],[.5,n*lx/2]],l:null}}
+ o.defl=(t&&b)?26:(t||b)?23:20;return o}
+function panel(){const W=380,H=250,x0=60,y0=40,w=Math.min(250,170*Math.min(S.ly/S.lx,2.4)),h=Math.min(w,170/Math.max(S.ly/S.lx,1))*0+170*Math.min(1,S.lx/S.ly*1.1)+30;
+ const W2=Math.max(120,Math.min(250,150*S.ly/S.lx)),H2=150,e=S.e,ln=(x1,y1,x2,y2,c)=>c=='c'?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--fc)" stroke-width="6"/>`:`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 4"/>`;
+ let o=`<svg viewBox="0 0 ${W} ${H}"><rect x="${x0}" y="${y0}" width="${W2}" height="${H2}" fill="var(--bd)" fill-opacity=".35"/>`+ln(x0,y0,x0+W2,y0,e.t)+ln(x0,y0+H2,x0+W2,y0+H2,e.b)+ln(x0,y0,x0,y0+H2,e.l)+ln(x0+W2,y0,x0+W2,y0+H2,e.r);
+ o+=`<text x="${x0+W2/2}" y="${y0-8}" text-anchor="middle">Top (long edge)</text><text x="${x0+W2/2}" y="${y0+H2+18}" text-anchor="middle">Bottom (long edge)</text><text x="${x0-8}" y="${y0+H2/2}" text-anchor="end">Left</text><text x="${x0+W2+8}" y="${y0+H2/2}">Right</text>`;
+ o+=`<text x="${x0+W2/2}" y="${y0+H2/2}" text-anchor="middle" style="font-weight:600">ly = ${S.ly} m</text><text x="${x0+W2/2-0}" y="${y0+H2/2+16}" text-anchor="middle">lx = ${S.lx} m (short)</text>`;
+ return o+`<text x="${x0}" y="${H-6}" style="fill:var(--mut)">Thick orange = continuous · dashed = discontinuous</text></svg>`}
+function mini(t,a,m,c,mx){const W=300,H=130,y0=62,x0=20,w=260,sy=45/mx,s=[a,m,c].map(v=>v==null?0:v);const A=4*(s[0]+s[2]-2*(-s[1]*-1))/1;
+ // parabola through y(0)=-e1, y(.5)=m, y(1)=-e2 (sagging positive, plotted downward)
+ const y1=-a,y2=-c,ym=m,qa=2*(y1+y2)-4*ym,qb=y2-y1-qa,pts=[];for(let i=0;i<=40;i++){const x=i/40,y=qa*x*x+qb*x+y1;pts.push(`${x0+x*w},${y0+y*sy}`)}
+ return `<div><div style="font-weight:600;margin-bottom:2px">${t}</div><svg viewBox="0 0 ${W} ${H}"><line x1="${x0}" x2="${x0+w}" y1="${y0}" y2="${y0}" stroke="var(--mut)"/><path d="M${x0},${y0} L${pts.join(' L')} L${x0+w},${y0}Z" fill="var(--fc)" fill-opacity=".15" stroke="var(--fc)" stroke-width="2"/>
+ <text x="${x0}" y="${y0-8-Math.max(0,-y1*sy)}" text-anchor="middle" style="fill:var(--fc)">${a?'-'+f2(a):''}</text><text x="${x0+w/2}" y="${y0+Math.max(14,ym*sy+14)}" text-anchor="middle" style="fill:var(--fc)">${f2(m)}</text><text x="${x0+w}" y="${y0-8-Math.max(0,-y2*sy)}" text-anchor="middle" style="fill:var(--fc)">${c?'-'+f2(c):''}</text></svg></div>`}
+const BARS=[8,10,12,16,20];
+function buildRd(){const o=(k,l)=>`<label>${l} <input type="number" step="any" data-k="${k}" value="${S[k]}"></label>`,sel=(k,l)=>`<label>${l} <select data-k="${k}">${BARS.map(b=>`<option ${b==S[k]?'selected':''}>${b}</option>`).join('')}</select></label>`;
+ $('rf').innerHTML=o('cov','Cover (mm)')+sel('bs','Short-span bars Ø')+sel('bl','Long-span bars Ø')+o('fcu','fcu (N/mm²)')+o('fy','fy (N/mm²)')+o('pm','Min As (% of bh)')+o('mx','Max spacing (mm)')
+  +`<label>Basic span/d <select data-k="bd">${['auto',20,23,26,7].map(v=>`<option value="${v}" ${v==S.bd?'selected':''}>${v=='auto'?'Auto':v}</option>`).join('')}</select></label><label><input type="checkbox" data-ck="l2" ${S.l2?'checked':''}> Long-span bars in second layer</label>`;
+ $('ro').innerHTML='<tr><th>Section</th><th>Spacing (mm)</th></tr>'+[['st','Short span, top end'],['sm','Short span, mid'],['sb','Short span, bottom end'],['ll','Long span, left end'],['lm','Long span, mid'],['lr','Long span, right end']].map(([k,l])=>`<tr><td>${l}</td><td><input type="number" data-ov="${k}" value="${S.ov[k]??''}" placeholder="auto" style="width:70px"></td></tr>`).join('')}
+function sd(M,dia,d,key){const Ab=Math.PI*dia*dia/4,k=M*1e6/(1000*d*d*S.fcu),K=.156,z=Math.min(d*(.5+Math.sqrt(Math.max(0,.25-Math.min(k,K)/.9))),.95*d),As=M*1e6/(.87*S.fy*z),mn=S.pm/100*1000*S.h,s3=3*d,sr=As>0?1000*Ab/As:1e9,sm=1000*Ab/mn,ov=S.ov[key];
+ const ad=ov?ov:Math.max(50,Math.floor(Math.min(s3,sr,sm,S.mx)/25)*25),prov=1000*Ab/ad;return{M,d,k,z,As,mn,s3,sr,sm,ad,prov,dia,ok:prov>=Math.max(As,mn)-1e-9&&ad<=Math.min(s3,S.mx)+1e-9&&k<=K}}
+function design(o){const dS=S.h-S.cov-S.bs/2,dL=S.l2?dS-S.bs/2-S.bl/2:S.h-S.cov-S.bl/2,ok='<span style="color:var(--ok);font-weight:600">✔ OK</span>';
+ const sh=[['st','Top end',0],['sm','Mid span',1],['sb','Bottom end',2]].map(([k,l,i])=>({l,...sd(Math.abs(o.M.s[i][1]),S.bs,dS,k)}));
+ const lg=o.M.l?[['ll','Left end',0],['lm','Mid span',1],['lr','Right end',2]].map(([k,l,i])=>({l,...sd(Math.abs(o.M.l[i][1]),S.bl,dL,k)})):null;
+ const T=(t,a,d)=>{const R=(l,f)=>`<tr><td>${l}</td>${a.map(x=>`<td>${f(x)}</td>`).join('')}</tr>`;return `<h2 style="margin-top:10px">${t} · d = ${f2(d)} mm</h2><table class="num"><tr><th></th>${a.map(x=>`<th>${x.l}</th>`).join('')}</tr>`
+  +R('M (kN·m/m)',x=>f2(x.M))+R('k = M/bd²f<sub>cu</sub>',x=>f3(x.k))+R('Z (mm)',x=>f2(x.z))+R('A<sub>s</sub> req (mm²/m)',x=>f2(x.As))+R('A<sub>s</sub> min (mm²/m)',x=>f2(x.mn))
+  +R('Spacing: 3d / calc / min r/f (mm)',x=>`${f2(x.s3)} / ${x.sr>1e6?'—':f2(x.sr)} / ${f2(x.sm)}`)+R('Provided',x=>`<b>Y${x.dia}@${x.ad}</b>`)+R('A<sub>s</sub> prov (mm²/m)',x=>f2(x.prov))
+  +R('Check',x=>x.ok?ok:`<span style="color:var(--fc);font-weight:600">✘ revise${x.k>.156?' (k &gt; 0.156: thicker slab)':''}</span>`)+'</table>'};
+ let h=T(`Short span lx · bars Ø${S.bs}`,sh,dS);
+ if(lg)h+=T(`Long span ly · bars Ø${S.bl}`,lg,dL);else{const sp=Math.floor(1000*(Math.PI*S.bl*S.bl/4)/(S.pm/100*1000*S.h)/25)*25;h+=`<h2 style="margin-top:10px">Long direction (one-way slab)</h2><p style="margin:0">Distribution steel at minimum ${S.pm}% bh: <b>Y${S.bl}@${sp}</b></p>`}
+ const m=sh[1],fs=m.prov?2*S.fy*m.As/(3*m.prov):0,mbd=m.M*1e6/(1000*dS*dS),mf=Math.min(2,.55+(477-fs)/(120*(.9+mbd))),bs=S.bd=='auto'?o.defl:+S.bd,al=bs*mf,ac=S.lx*1000/dS,pass=al>ac;DS={pass,ok:[...sh,...(lg||[])].every(x=>x.ok)};
+ h+=`<h2 style="margin-top:12px">Deflection check (short span, mid-span steel)</h2><table class="num"><tr><td>Span lx (mm) / d (mm)</td><td>${f2(S.lx*1000)} / ${f2(dS)}</td></tr><tr><td>Basic span/d</td><td>${bs}</td></tr><tr><td>f<sub>s</sub> = 2f<sub>y</sub>A<sub>s,req</sub>/3A<sub>s,prov</sub> (N/mm²)</td><td>${f2(fs)}</td></tr><tr><td>M/bd² (N/mm²)</td><td>${f3(mbd)}</td></tr><tr><td>Modification factor</td><td>${f2(mf)}</td></tr><tr><td>Allowable span/d</td><td>${f2(al)}</td></tr><tr><td>Actual span/d</td><td>${f2(ac)}</td></tr><tr><td>Result</td><td><b style="color:var(--${pass?'ok':'fc'})">${pass?'Pass':'Fail: reduce spacing or increase thickness'}</b></td></tr></table>`
+  +`<p class="note" style="margin:8px 0 0">Mid-span bars are bottom steel; end bars are top steel at continuous edges. Not included: torsion steel at corners and edge steel at discontinuous edges (BS 8110 3.5.3.5 and 3.5.3.6), and shear checks.</p>`;
+ $('rd').innerHTML=h}
+
+let DS={pass:true,ok:true};
+function status(o){const all=[...o.M.s,...(o.M.l||[])].map(x=>x[1]),vs=[...o.V.s,...(o.V.l||[])].map(x=>x[1]).filter(x=>x!=null),c=(t,k)=>`<span class="chip ${k||''}">${t}</span>`;
+ $('st').innerHTML=c(o.two?'Case '+o.k:'One-way')+c('n = '+f2(o.n)+' kN/m²')+c('M max '+f2(Math.max(...all)))+c('V max '+f2(Math.max(...vs)))+c('Steel '+(DS.ok?'✔':'✘'),DS.ok?'ok':'no')+c('Deflection '+(DS.pass?'✔':'✘'),DS.pass?'ok':'no')}
+const PG=['setup','results','design','report'];let cur=0;
+function go(n,push){n=Math.max(0,Math.min(3,n));cur=n;document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('on',i==n));document.querySelectorAll('.nav button').forEach((b,i)=>b.classList.toggle('on',i==n));if(push!==false)location.hash=PG[n];window.scrollTo(0,0)}
+function render(){try{localStorage.setItem('twoWaySlab',JSON.stringify(S))}catch(x){}const o=calc(),E=S.e;let er='';
+ if(!(S.lx>0&&S.ly>0))er='<p class="warn">Enter positive spans.</p>';else if(S.ly<S.lx)er='<p class="warn">ly must be greater than or equal to lx (lx is the short span).</p>';
+ $('er').innerHTML=er;$('pan').innerHTML=panel();
+ $('cs').textContent=o.two?`Two-way spanning slab · BS 8110 case ${o.k}: ${CASES[o.k-1]}`:'One-way spanning slab (ly/lx > 2)';
+ $('ci').textContent=`ly/lx = ${f2(o.r)} · gk = ${f2(o.gk)} kN/m² · qk = ${f2(S.qk)} kN/m² · design load n = ${f2(o.n)} kN/m² · basic span/depth for deflection ${o.defl} (BS 8110)`;
+ const nm=o.two?['Top end','Mid span','Bottom end']:['Top end','Mid span','Bottom end'],ln=['Left end','Mid span','Right end'];
+ const rows=(d,vals,cl)=>vals?d.map((x,i)=>`<tr><td>${x}</td><td>${f3(vals[i][0])}</td><td>${vals[i][1]==null?'':f2(vals[i][1])}</td></tr>`).join(''):'';
+ const tb=(M,vl)=>{let h='<tr><th>Location</th><th>Coefficient β</th><th>Value</th></tr><tr><td colspan="3" style="font-weight:600">Short span lx</td></tr>'+rows(nm,M.s);
+  h+=M.l?'<tr><td colspan="3" style="font-weight:600">Long span ly</td></tr>'+rows(ln,M.l):'<tr><td colspan="3" class="note">One-way slab: main steel in the short span; long direction carries distribution steel only.</td></tr>';return h};
+ const mS=o.M.s.map(x=>x[1]),sg=o.M;const mM=o.M;
+ $('bm').innerHTML=tb(o.M);
+ const vs={s:o.V.s.filter((_,i)=>i!=1),l:o.V.l&&o.V.l.filter((_,i)=>i!=1)};
+ $('sf').innerHTML='<tr><th>Location</th><th>Coefficient β</th><th>Value</th></tr><tr><td colspan="3" style="font-weight:600">Short span lx</td></tr>'+rows(['Top end','Bottom end'],vs.s)+(vs.l?'<tr><td colspan="3" style="font-weight:600">Long span ly</td></tr>'+rows(['Left end','Right end'],vs.l):'');
+ const all=[...o.M.s.map(x=>x[1]),...(o.M.l?o.M.l.map(x=>x[1]):[])].map(Math.abs),mx=Math.max(1e-6,...all);
+ $('mg').innerHTML=mini('Short span lx (top to bottom)',o.M.s[0][1],o.M.s[1][1],o.M.s[2][1],mx)+(o.M.l?mini('Long span ly (left to right)',o.M.l[0][1],o.M.l[1][1],o.M.l[2][1],mx):'');
+ const mxS=Math.max(...o.M.s.map(x=>x[1])),mxL=o.M.l?Math.max(...o.M.l.map(x=>x[1])):0,vm=Math.max(...o.V.s.filter(x=>x[1]!=null).map(x=>x[1]),...(o.V.l?o.V.l.filter(x=>x[1]!=null).map(x=>x[1]):[0]));
+ $('sm').innerHTML=`<tr><td>Max moment, short span (kN·m/m)</td><td>${f2(mxS)}</td></tr>`+(o.M.l?`<tr><td>Max moment, long span (kN·m/m)</td><td>${f2(mxL)}</td></tr>`:'')+`<tr><td>Max shear force (kN/m)</td><td>${f2(vm)}</td></tr>`;
+ design(o);status(o);$('ph').innerHTML=`<h1 style="font-size:20px">${S.pn||'Untitled project'}</h1><p style="margin:2px 0 8px">Slab no: <b>${S.sn||'-'}</b> · Date: ${S.dt} · lx ${S.lx} m × ly ${S.ly} m · h ${S.h} mm · edges T:${E.t} B:${E.b} L:${E.l} R:${E.r} (c = continuous, d = discontinuous)</p>`}
+const F1=[['h','Thickness (mm)'],['lx','lx (m)'],['ly','ly (m)']],F2=[['fill','Filling (mm)'],['fin','Finishes (kN/m²)'],['uw','Unit wt (kN/m³)'],['qk','qk (kN/m²)'],['gf','γ Dead'],['qf','γ Live']];
+const inp=([k,l])=>`<label>${l} <input type="number" step="any" data-k="${k}" value="${S[k]}"></label>`;
+$('f1').innerHTML=F1.map(inp).join('');$('f2').innerHTML=F2.map(inp).join('');
+$('f3').innerHTML=[['t','Top'],['b','Bottom'],['l','Left'],['r','Right']].map(([k,l])=>`<label>${l} <select data-e="${k}"><option value="c" ${S.e[k]=='c'?'selected':''}>Continuous</option><option value="d" ${S.e[k]=='d'?'selected':''}>Discontinuous</option></select></label>`).join('');
+$('pn').value=S.pn;$('sn').value=S.sn;$('dt').value=S.dt;buildRd();
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.k)S[d.k]=d.k=='bd'?(t.value=='auto'?'auto':+t.value):+t.value;else if(d.ov)S.ov[d.ov]=t.value===''?'':+t.value;else if(d.ck)S[d.ck]=t.checked;else if(d.e)S.e[d.e]=t.value;else if(t.id=='pn'||t.id=='sn'||t.id=='dt')S[t.id]=t.value;render()});
+$('pdf').onclick=()=>{try{window.print()}catch(x){$('er').innerHTML='<p class="warn">Printing is blocked here. Open the page in its own browser tab.</p>'}};
+window.addEventListener('beforeprint',()=>{document.title=(S.pn||'Slab')+' - Slab '+S.sn});
+document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-go]');if(g)go(+g.dataset.go)});
+$('rs').onclick=()=>{if(confirm('Reset all inputs to defaults?')){try{localStorage.removeItem('twoWaySlab')}catch(x){}location.hash='setup';location.reload()}};
+window.addEventListener('hashchange',()=>{const i=PG.indexOf(location.hash.slice(1));if(i>=0&&i!=cur)go(i,false)});
+let tx=0,ty=0,tk=null;document.addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;tk=e.target.closest&&e.target.closest('table,svg,input,select')},{passive:true});
+document.addEventListener('touchend',e=>{if(tk)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.abs(dx)>80&&Math.abs(dy)<45)go(cur+(dx<0?1:-1))},{passive:true});
+render();go(Math.max(0,PG.indexOf(location.hash.slice(1))),false);
+</script></body></html>
